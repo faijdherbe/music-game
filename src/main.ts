@@ -4,6 +4,8 @@ import '@fontsource/instrument-sans/400.css'
 import '@fontsource/instrument-sans/600.css'
 import '@fontsource/instrument-sans/700.css'
 import './styles.css'
+import {browserClipStore} from './audio/clipStore.ts'
+import {useWinnerSound, WinnerSound} from './audio/winnerSound.ts'
 import type {Screen} from './screens/dom.ts'
 import {editScreen} from './screens/edit.ts'
 import {fullscreenButton} from './screens/fullscreen.ts'
@@ -17,6 +19,7 @@ import {useMotion} from './visuals/motion.ts'
 const app = document.getElementById('app')!
 const store = openStore()
 useMotion({read: () => store.calm(), write: calm => store.saveCalm(calm)})
+useWinnerSound(new WinnerSound({read: () => store.sound(), write: choice => store.saveSound(choice)}, browserClipStore))
 let current: Screen | null = null
 
 const createScreen = (): Screen | null => {

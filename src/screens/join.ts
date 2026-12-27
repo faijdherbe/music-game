@@ -1,3 +1,4 @@
+import {winnerSound} from '../audio/winnerSound.ts'
 import {cleanName, MAX_NAME_LENGTH} from '../domain/game.ts'
 import {ANIMATION_IDS} from '../domain/types.ts'
 import {joinPlayerRoom} from '../network/trystero.ts'
@@ -7,6 +8,7 @@ import {idleTheme} from '../visuals/palette.ts'
 import {Visualizer} from '../visuals/visualizer.ts'
 import {h, type Screen} from './dom.ts'
 import {motionToggle} from './motionToggle.ts'
+import {settingsButton} from './settings.ts'
 import {createStage} from './stage.ts'
 
 const SLOW_CONNECTION_MS = 15_000
@@ -35,6 +37,7 @@ export const joinScreen = (store: Store, roomId: string): Screen => {
 
   const showForm = (): void => {
     const banner = new Visualizer({animation: ANIMATION_IDS[0], theme: idleTheme([]), fadeMs: 0})
+    const settings = settingsButton()
     const input = h('input', {id: 'player-name', class: 'input large', value: store.playerName(), maxLength: MAX_NAME_LENGTH, autocomplete: 'off', required: true})
     element.replaceChildren(h('main', {class: 'page games-page'},
       h('form', {class: 'games-main', on: {submit: (event: Event) => {
@@ -44,15 +47,17 @@ export const joinScreen = (store: Store, roomId: string): Screen => {
         store.savePlayerName(name)
         rememberJoined(roomId)
         banner.destroy()
+        settings.destroy()
         void connect(name)
       }}},
         h('h1', {class: 'title'}, 'Join the game'),
         h('div', {class: 'field'}, h('label', {class: 'label', htmlFor: 'player-name'}, 'What is your name?'), input),
         motionToggle(),
+        ...settings.elements,
         h('button', {class: 'button primary', type: 'submit'}, 'Join'),
         h('p', {}, 'The host sees your name when you tap first.')),
       h('div', {class: 'games-banner'}, banner.canvas)))
-    cleanups.push(() => banner.destroy())
+    cleanups.push(() => banner.destroy(), () => settings.destroy())
   }
 
   const connect = async (name: string): Promise<void> => {
@@ -100,7 +105,8 @@ export const joinScreen = (store: Store, roomId: string): Screen => {
           state: () => game.state!,
           now: () => game.now(),
           onTap: pressedAt => game.buzz(pressedAt),
-          controls: [banner]
+          controls: [banner],
+          onWin: () => void winnerSound().play()
         })
         cleanups.push(() => stage.destroy())
         element.replaceChildren(stage.element)

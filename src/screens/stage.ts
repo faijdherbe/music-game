@@ -1,11 +1,11 @@
-import {calmView, phaseAt, tapsCountAtOnce, viewAt, type Phase, type Role, type StageView} from '../domain/room.ts'
+import {calmView, isNewWin, phaseAt, tapsCountAtOnce, viewAt, type Phase, type Role, type StageView} from '../domain/room.ts'
 import type {AnimationId, Outcome, RoomState} from '../domain/types.ts'
 import {motion} from '../visuals/motion.ts'
 import {css, DIMMED, idleTheme, outcomeTheme, SHADES} from '../visuals/palette.ts'
 import {Visualizer, type Look} from '../visuals/visualizer.ts'
 import {fitText, h, type Screen} from './dom.ts'
-import {motionToggle} from './motionToggle.ts'
 import {listenForPress} from './press.ts'
+import {createSettings} from './settings.ts'
 import {keepAwake} from './wakeLock.ts'
 
 /** While waiting, the animations of all outcomes take turns. */
@@ -23,6 +23,8 @@ type Options = {
   onTap: (pressedAt: number, phase: Phase) => boolean
   controls?: HTMLElement[]
   onPhase?: (phase: Phase) => void
+  /** Called on the device of the winner, at the moment the win becomes clear. */
+  onWin?: () => void
 }
 
 const HINTS: Record<Role, Partial<Record<Phase, string>>> = {
@@ -31,7 +33,7 @@ const HINTS: Record<Role, Partial<Record<Phase, string>>> = {
 }
 
 /** The full-screen play area. The whole screen is the button. */
-export const createStage = ({role, selfId, state, now, onTap, controls = [], onPhase}: Options): Screen => {
+export const createStage = ({role, selfId, state, now, onTap, controls = [], onPhase, onWin}: Options): Screen => {
   const viewNow = (): StageView => {
     const view = viewAt(state(), now(), role, selfId)
     return motion().calm ? calmView(view) : view
@@ -59,14 +61,11 @@ export const createStage = ({role, selfId, state, now, onTap, controls = [], onP
     element.insertBefore(circle, tap)
   }
 
-  const settings: HTMLDivElement = h('div', {class: 'overlay', hidden: true},
-    h('div', {class: 'overlay-card', role: 'dialog', aria: {label: 'Settings'}},
-      h('p', {class: 'join-title'}, 'Settings'), motionToggle(),
-      h('button', {class: 'button', type: 'button', on: {click: () => (settings.hidden = true)}}, 'Close')))
-  element.append(settings)
+  const settings = createSettings()
+  element.append(settings.element)
   const openSettings = (): void => {
     if (tapsCountAtOnce(role, phaseAt(state(), now()))) return
-    settings.hidden = false
+    settings.open()
   }
 
   const stopPress = listenForPress(tap, {
@@ -90,6 +89,7 @@ export const createStage = ({role, selfId, state, now, onTap, controls = [], onP
 
   let shown = ''
   let lastPhase: Phase | null = null
+  let lastMode: StageView['mode'] | null = null
   let frame = 0
   const resizeLabel = (): void => fitText(label, Math.min(element.clientWidth * 0.3, element.clientHeight * 0.32, 260) * (element.dataset.mode === 'reveal' ? 0.7 : 1))
 
@@ -106,12 +106,14 @@ export const createStage = ({role, selfId, state, now, onTap, controls = [], onP
       hint.textContent = HINTS[role][phase] ?? ''
       hint.hidden = !hint.textContent
       // The settings never stand in the way of an open round.
-      if (tapsCountAtOnce(role, phase)) settings.hidden = true
+      if (tapsCountAtOnce(role, phase)) settings.close()
       onPhase?.(phase)
     }
     const key = `${view.mode}|${view.outcome?.id ?? ''}|${view.winnerName ?? ''}|${current.round?.readyAt ?? ''}`
     if (key === shown) return
     shown = key
+    if (isNewWin(role, lastMode, view.mode)) onWin?.()
+    lastMode = view.mode
     element.dataset.mode = view.mode
     element.dataset.outcome = view.outcome?.label ?? ''
     label.textContent = view.outcome?.label ?? (view.mode === 'reveal' ? 'Drawing...' : '')
@@ -134,6 +136,7 @@ export const createStage = ({role, selfId, state, now, onTap, controls = [], onP
       cancelAnimationFrame(frame)
       observer.disconnect()
       stopPress()
+      settings.destroy()
       releaseScreen()
       visualizer.destroy()
     }

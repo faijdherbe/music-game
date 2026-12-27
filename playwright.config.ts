@@ -13,7 +13,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}/`,
     trace: 'retain-on-failure',
     // Optional: use a browser that is already installed.
-    launchOptions: process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {}
+    launchOptions: {
+      ...(process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {}),
+      // A fake microphone that beeps, so recording can be tested anywhere.
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+    }
   },
   webServer: [
     {command: 'node tests/e2e/relay.mjs', port: 8787, reuseExistingServer: !process.env.CI},

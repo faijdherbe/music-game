@@ -20,6 +20,8 @@ With **one outcome** you play the classic way: the first tap wins, and the resul
 - Start the next round with a tap in Host view, or with the **Next round** button in Join here.
 - Players can join during the game. The **QR** button on the host brings the code back.
 - Hold the screen to open the settings. In an open round every touch by a player counts as a tap, so then the settings stay closed.
+- The device of the winner plays a sound. Players pick one in the settings, turn it off, record their own or upload one. An own sound is cut to 3 seconds and never leaves the device.
+- No sound on an iPhone? Check the silent switch and the volume.
 - Players can turn off the animations, before joining or in the settings. The app follows the reduced motion setting of the device until someone chooses.
 - The button in the corner makes the app full screen. Some browsers, mainly on iPhone, do not support that and hide the button. There you can add the app to the home screen instead.
 - Everyone needs an internet connection to find the room. The same Wi-Fi network works best.

@@ -56,6 +56,14 @@ describe('Store', () => {
     expect(new Store(storage).calm()).toBe(false)
   })
 
+  it('remembers the chosen sound, and ignores one it does not know', () => {
+    expect(store.sound()).toBeNull()
+    store.saveSound('bell')
+    expect(new Store(storage).sound()).toBe('bell')
+    storage.setItem('buzzer.sound.v1', '"trombone"')
+    expect(store.sound()).toBeNull()
+  })
+
   it.each([null, {getItem: () => { throw new Error('denied') }, setItem: () => { throw new Error('full') }}])('works for one session without storage (%#)', broken => {
     const fallback = new Store(broken)
     fallback.saveGame(game('a'))

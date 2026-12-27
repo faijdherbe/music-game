@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {calmView, parseRoomState, phaseAt, tapsCountAtOnce, viewAt} from '../../src/domain/room.ts'
+import {calmView, isNewWin, parseRoomState, phaseAt, tapsCountAtOnce, viewAt} from '../../src/domain/room.ts'
 import {PROTOCOL_VERSION, type Outcome, type RoomState, type Round} from '../../src/domain/types.ts'
 
 const outcomes: Outcome[] = ['Title', 'Artist'].map((label, i) => ({id: `${i}`, label, color: i ? 'blue' : 'yellow', animation: i ? 'karaoke' : 'spectrum'}))
@@ -41,6 +41,21 @@ describe('calmView', () => {
     expect(calmView(viewAt(room(won), 2500, 'host', 'host'))).toEqual({mode: 'reveal', outcome: null, winnerName: 'Sam'})
     expect(calmView(viewAt(room(won), 5000, 'player', 'sam')).outcome).toEqual(outcomes[1])
   })
+})
+
+describe('isNewWin', () => {
+  it('is true on the device of the winner, with and without a draw', () => {
+    expect(isNewWin('player', 'idle', 'reveal')).toBe(true)
+    expect(isNewWin('player', 'idle', 'result')).toBe(true)
+  })
+
+  it('is false for others, for the host view, and a second time in the same round', () => {
+    expect(isNewWin('player', 'idle', 'dimmed')).toBe(false)
+    expect(isNewWin('host', 'idle', 'reveal')).toBe(false)
+    expect(isNewWin('player', 'reveal', 'result')).toBe(false)
+  })
+
+  it('is false after a reload in the middle of a result', () => expect(isNewWin('player', null, 'result')).toBe(false))
 })
 
 describe('tapsCountAtOnce', () => {

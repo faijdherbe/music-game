@@ -1,9 +1,11 @@
 import {createId, parseGame} from '../domain/game.ts'
+import {SOUND_CHOICES, type SoundChoice} from '../audio/winnerSound.ts'
 import type {Game} from '../domain/types.ts'
 
 const GAMES_KEY = 'buzzer.games.v1'
 const NAME_KEY = 'buzzer.name.v1'
 const CALM_KEY = 'buzzer.calm.v1'
+const SOUND_KEY = 'buzzer.sound.v1'
 const ROOMS_KEY = 'buzzer.rooms.v1'
 
 /** Storage that keeps working when the browser refuses localStorage or its content is damaged. */
@@ -71,6 +73,16 @@ export class Store {
 
   saveCalm(calm: boolean): void {
     this.write(CALM_KEY, calm)
+  }
+
+  /** The sound for when this player taps first, or null when nobody chose. */
+  sound(): SoundChoice | null {
+    const raw = this.read(SOUND_KEY)
+    return SOUND_CHOICES.find(choice => choice === raw) ?? null
+  }
+
+  saveSound(sound: SoundChoice): void {
+    this.write(SOUND_KEY, sound)
   }
 
   /** Fixed room name per game, so the host returns to the same room after a reload. */

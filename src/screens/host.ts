@@ -1,3 +1,4 @@
+import {winnerSound} from '../audio/winnerSound.ts'
 import {cleanName, MAX_NAME_LENGTH} from '../domain/game.ts'
 import type {Game} from '../domain/types.ts'
 import {openHostRoom} from '../network/trystero.ts'
@@ -7,6 +8,7 @@ import {h, type Screen} from './dom.ts'
 import {motionToggle} from './motionToggle.ts'
 import {createQr} from './qr.ts'
 import {go, joinLink} from './routes.ts'
+import {settingsButton} from './settings.ts'
 import {createStage} from './stage.ts'
 
 const PROBLEMS = {
@@ -32,6 +34,7 @@ export const hostScreen = (store: Store, game: Game): Screen => {
   const element = h('div', {class: 'host'}, h('main', {class: 'page message'}, h('h1', {class: 'title'}, game.name), h('p', {class: 'lead'}, 'Opening the room...')))
   let session: HostGame | null = null
   let stage: Screen | null = null
+  const settings = settingsButton()
   let destroyed = false
 
   const open = async (): Promise<void> => {
@@ -75,6 +78,7 @@ export const hostScreen = (store: Store, game: Game): Screen => {
       play(name)
     }}},
       h('label', {class: 'label', htmlFor: 'host-name'}, 'What is your name?'), nameInput,
+      ...settings.elements,
       h('div', {class: 'two'},
         h('button', {class: 'button', type: 'button', on: {click: () => showNameForm(false)}}, 'Back'),
         h('button', {class: 'button primary', type: 'submit'}, 'Start')))
@@ -139,6 +143,7 @@ export const hostScreen = (store: Store, game: Game): Screen => {
           host.buzz(pressedAt)
           return true
         },
+        onWin: () => void winnerSound().play(),
         onPhase: phase => {
           next.hidden = !name || phase !== 'result'
           // A tap by a player closes the QR code, so nobody misses the winner.
@@ -160,6 +165,7 @@ export const hostScreen = (store: Store, game: Game): Screen => {
     destroy: () => {
       destroyed = true
       stage?.destroy()
+      settings.destroy()
       void session?.close()
     }
   }

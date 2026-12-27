@@ -42,6 +42,9 @@ export const calmView = (view: StageView): StageView => (view.mode === 'reveal' 
 /** In an open round the first touch of a player is the tap. At any other moment a long press can open the settings. */
 export const tapsCountAtOnce = (role: Role, phase: Phase): boolean => role === 'player' && phase === 'ready'
 
+/** True once per round, on the device of the winner. Not after a reload in the middle of a result. */
+export const isNewWin = (role: Role, before: StageView['mode'] | null, after: StageView['mode']): boolean => role === 'player' && before === 'idle' && (after === 'reveal' || after === 'result')
+
 const isNumberOrNull = (value: unknown): value is number | null => value === null || (typeof value === 'number' && Number.isFinite(value))
 
 export type ParsedRoom = {ok: true; state: RoomState} | {ok: false; reason: 'version' | 'invalid'}

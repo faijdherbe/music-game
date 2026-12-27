@@ -10,6 +10,7 @@ The app is a static site. The host device runs the game, and the other devices f
 | `src/play` | The host that runs rounds, and the player that follows them. |
 | `src/network` | Peer-to-peer connection and clock synchronization. |
 | `src/storage` | Games and settings in the browser. |
+| `src/audio` | Built-in sounds, recording and uploading, and playback for the winner. |
 | `src/visuals` | Colors, animations and the canvas renderer. |
 | `src/screens` | The pages and the full-screen play area. |
 
@@ -44,6 +45,14 @@ The host shares one state with a few moments in time. Every device works out the
 `lobby` > `starting` > `ready` > `revealing` > `result` > `starting`
 
 A game with one outcome skips `revealing`.
+
+## Sound
+
+- The four built-in sounds are calculated in `src/audio/synth.ts`. There are no audio files, so there are no licenses to track.
+- Only the device of the winner plays a sound, once the host has decided.
+- Browsers allow sound only after a touch, so every touch unlocks the audio again.
+- An own sound becomes mono, loses the silence around it, is cut to 3 seconds and gets the same peak level as the others. It is stored in IndexedDB and never sent.
+- The microphone is released as soon as a recording ends, is cancelled or when a round starts.
 
 ## Animations
 
