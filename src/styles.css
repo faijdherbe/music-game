@@ -58,6 +58,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .games-main { display: flex; flex-direction: column; gap: 20px; }
 .games-banner { position: relative; flex: 1; min-height: 240px; margin: 0 -24px calc(-60px - env(safe-area-inset-bottom)); }
 .games-banner canvas { position: absolute; inset: 0; }
+.install { display: flex; flex-direction: column; }
 .games { display: flex; flex-direction: column; gap: 12px; }
 .game { display: flex; align-items: center; gap: 6px; }
 .game-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; }

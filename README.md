@@ -2,7 +2,7 @@
 
 A buzzer for quiz nights, on your own phone or tablet. The whole screen is the button, and the fastest tap wins.
 
-Phones talk to each other directly. There is no account, no app to install and no server to run.
+Phones talk to each other directly. There is no account, no app store and no server to run.
 
 ## How to play
 
@@ -23,8 +23,17 @@ With **one outcome** you play the classic way: the first tap wins, and the resul
 - The device of the winner plays a sound. Players pick one in the settings, turn it off, record their own or upload one. An own sound is cut to 3 seconds and never leaves the device.
 - No sound on an iPhone? Check the silent switch and the volume.
 - Players can turn off the animations, before joining or in the settings. The app follows the reduced motion setting of the device until someone chooses.
-- The button in the corner makes the app full screen. Some browsers, mainly on iPhone, do not support that and hide the button. There you can add the app to the home screen instead.
+- The button in the corner makes the app full screen. Some browsers, mainly on iPhone, do not support that and hide the button. There you can install the app instead.
 - Everyone needs an internet connection to find the room. The same Wi-Fi network works best.
+
+## Install the app
+
+Installing is optional. The app then gets its own icon, opens full screen and starts without a connection. Playing still needs one.
+
+- **Android and computers:** choose **Install app** on the first page. You only see this button in browsers that support it, such as Chrome and Edge.
+- **iPhone and iPad:** open the share menu of the browser and choose **Add to Home Screen**.
+
+On an iPhone or iPad, the installed app keeps its own games and settings, apart from the browser. A scanned QR code opens in the browser there. So install the app on the device of the host. Players do not need it.
 
 ## Development
 

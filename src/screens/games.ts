@@ -1,11 +1,14 @@
 import {ANIMATION_IDS} from '../domain/types.ts'
+import type {Installer} from '../pwa/install.ts'
 import type {Store} from '../storage/store.ts'
 import {idleTheme, outcomeTheme} from '../visuals/palette.ts'
 import {Visualizer} from '../visuals/visualizer.ts'
 import {h, type Screen} from './dom.ts'
+import {installOffer} from './install.ts'
 import {go} from './routes.ts'
 
-export const gamesScreen = (store: Store): Screen => {
+export const gamesScreen = (store: Store, installer: Installer): Screen => {
+  const offer = installOffer(installer)
   const banner = new Visualizer({animation: ANIMATION_IDS[0], theme: idleTheme([]), fadeMs: 0})
   let thumbnails: Visualizer[] = []
   const list = h('ul', {class: 'games'})
@@ -56,13 +59,14 @@ export const gamesScreen = (store: Store): Screen => {
   const element = h(
     'main',
     {class: 'page games-page'},
-    h('div', {class: 'games-main'}, h('h1', {class: 'title'}, 'My games'), empty, list, h('button', {class: 'button primary', on: {click: () => go({name: 'edit', gameId: null})}}, 'New game')),
+    h('div', {class: 'games-main'}, h('h1', {class: 'title'}, 'My games'), empty, list, h('button', {class: 'button primary', on: {click: () => go({name: 'edit', gameId: null})}}, 'New game'), offer.element),
     h('div', {class: 'games-banner'}, banner.canvas)
   )
   return {
     element,
     destroy: () => {
       banner.destroy()
+      offer.destroy()
       for (const thumbnail of thumbnails) thumbnail.destroy()
     }
   }

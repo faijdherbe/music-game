@@ -1,6 +1,7 @@
 import {fileURLToPath} from 'node:url'
 import {loadEnv} from 'vite'
 import {defineConfig} from 'vitest/config'
+import {serviceWorker} from './src/pwa/plugin.ts'
 
 const path = (file: string): string => fileURLToPath(new URL(file, import.meta.url))
 
@@ -9,6 +10,7 @@ export default defineConfig(({mode}) => {
   return {
     // Relative paths keep the site working under any repository name on Pages.
     base: './',
+    plugins: [serviceWorker()],
     resolve: {
       alias: {
         // Public relays by default. Set VITE_RELAY_URL to use your own relay instead.

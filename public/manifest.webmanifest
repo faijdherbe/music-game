@@ -2,15 +2,25 @@
   "name": "Buzzer",
   "short_name": "Buzzer",
   "description": "A buzzer for quiz nights, on your own phone or tablet.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "background_color": "#14171a",
   "theme_color": "#14171a",
+  "categories": ["games", "entertainment"],
   "icons": [
     {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml"},
     {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "./screenshots/waiting.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Tap when you know it"},
+    {"src": "./screenshots/result.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "The winner sees the outcome"},
+    {"src": "./screenshots/editor.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Make your own game"},
+    {"src": "./screenshots/result-wide.png", "sizes": "1180x820", "type": "image/png", "form_factor": "wide", "label": "The host shows who was first"}
   ]
 }

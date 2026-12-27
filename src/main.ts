@@ -6,6 +6,8 @@ import '@fontsource/instrument-sans/700.css'
 import './styles.css'
 import {browserClipStore} from './audio/clipStore.ts'
 import {useWinnerSound, WinnerSound} from './audio/winnerSound.ts'
+import {Installer} from './pwa/install.ts'
+import {registerWorker} from './pwa/register.ts'
 import type {Screen} from './screens/dom.ts'
 import {editScreen} from './screens/edit.ts'
 import {fullscreenButton} from './screens/fullscreen.ts'
@@ -18,6 +20,7 @@ import {useMotion} from './visuals/motion.ts'
 
 const app = document.getElementById('app')!
 const store = openStore()
+const installer = new Installer()
 useMotion({read: () => store.calm(), write: calm => store.saveCalm(calm)})
 useWinnerSound(new WinnerSound({read: () => store.sound(), write: choice => store.saveSound(choice)}, browserClipStore))
 let current: Screen | null = null
@@ -25,7 +28,7 @@ let current: Screen | null = null
 const createScreen = (): Screen | null => {
   const route = parseRoute(location.hash)
   switch (route.name) {
-    case 'games': return gamesScreen(store)
+    case 'games': return gamesScreen(store, installer)
     case 'edit': return editScreen(store, route.gameId)
     case 'join': return joinScreen(store, route.roomId)
     case 'host': {
@@ -50,3 +53,4 @@ window.addEventListener('hashchange', render)
 const corner = fullscreenButton()
 if (corner) document.body.append(corner)
 render()
+if (import.meta.env.PROD) void registerWorker()
